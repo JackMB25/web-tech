@@ -13,24 +13,24 @@
         {% include 'nav.html' %}
         
         <div class="container-fluid mt-4" id="charts" data-site-id="{{ site.id }}">
-    <div class="row">
-        <div class="col-12 col-lg-4">
-            <h5>Average fish length</h5>
-            <div id="compare-length"></div>
+            <div class="row">
+                <div class="col-12 col-lg-4">
+                    <h5>Average fish length</h5>
+                    <div id="compare-length"></div>
+                </div>
+                <div class="col-12 col-lg-4">
+                    <h5>Fish count compared to average fish count</h5>
+                    <div id="compare-count"></div>
+                </div>
+                <div class="col-12 col-lg-4">
+                    <h5>Species at this site</h5>
+                    <div id="species-chart"></div>
+                </div>
+            </div>
         </div>
-        <div class="col-12 col-lg-4">
-            <h5>Fish measured (this site vs average site)</h5>
-            <div id="compare-count"></div>
-        </div>
-        <div class="col-12 col-lg-4">
-            <h5>Species at this site</h5>
-            <div id="species-chart"></div>
-        </div>
-    </div>
-</div>
 
-<script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
-<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+        <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+        <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
 
 
         <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>

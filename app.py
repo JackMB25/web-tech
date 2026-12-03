@@ -1,3 +1,4 @@
+# app.py
 from pathlib import Path
 import sqlite3
 
@@ -6,12 +7,13 @@ from pyproj import Transformer
 
 app = Flask(__name__)
 
+# setup database path
 DB_PATH = Path(__file__).parent / "data" / "fish.db"
 
-# British National Grid -> WGS84 (always_xy: x=easting, y=northing -> lon, lat)
+# transformer for converting coordinates.
 transformer = Transformer.from_crs("EPSG:27700", "EPSG:4326", always_xy=True)
 
-
+# database query function
 def query_db(sql, params=()):
     conn = sqlite3.connect(DB_PATH)
     conn.row_factory = sqlite3.Row
@@ -19,7 +21,7 @@ def query_db(sql, params=()):
     conn.close()
     return [dict(r) for r in rows]
 
-
+# load sites from database
 def load_sites():
     rows = query_db(
         "SELECT SITE_ID, SITE_NAME, SITE_PARENT_NAME, N_SURVEYS, "
@@ -31,7 +33,7 @@ def load_sites():
             easting = float(r["SITE_RANKED_EASTING"])
             northing = float(r["SITE_RANKED_NORTHING"])
         except (TypeError, ValueError):
-            continue  # skip rows with missing coordinates
+            continue
         lon, lat = transformer.transform(easting, northing)
         sites.append({
             "id": int(r["SITE_ID"]),
@@ -43,10 +45,10 @@ def load_sites():
         })
     return sites
 
+# load sites
+SITES = load_sites()
 
-SITES = load_sites()  # converted once at startup
-
-
+# routes
 @app.route("/")
 def home():
     return render_template("home.html")
@@ -70,7 +72,7 @@ def dashboard():
     return render_template("dashboard.html", site=site)
 
 
-# ---------- APIs ----------
+# API
 @app.route("/api/sites")
 def api_sites():
     return jsonify(SITES)
@@ -101,7 +103,7 @@ def site_summary(site_id):
     overall = query_db(
         "SELECT AVG(FISH_LENGTH) AS avg_length, "
         "       COUNT(FISH_LENGTH) * 1.0 / COUNT(DISTINCT SITE_ID) AS n "
-        "FROM fish")[0]          # n = average fish per site
+        "FROM fish")[0]          
 
     species = query_db(
         "SELECT SPECIES_NAME AS species, COUNT(*) AS n "
